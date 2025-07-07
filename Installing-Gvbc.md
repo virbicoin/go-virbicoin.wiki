@@ -15,7 +15,7 @@ cd go-virbicoin
 git pull
 make gvbc
 ```
-Windows
+### Windows
 The Chocolatey package manager provides an easy way to install the required build tools. Chocolatey can be installed by following these [instructions](https://chocolatey.org/). Then, to install the build tool the following commands can be run in an Administrator command prompt:
 ```
 C:\Windows\system32> choco install git
