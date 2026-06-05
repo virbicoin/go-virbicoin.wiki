@@ -1,58 +1,161 @@
-There are several ways to install Gvbc, including via a package manager, downloading a pre-built bundle, running as a docker container or building from downloaded source code. On this page the various installation options are explained for several major operating systems. Users prioritizing ease of installation should choose to use a package manager or prebuilt bundle. Users prioritizing customization should build from source. It is important to run the latest version of Gvbc because each release includes bugfixes and improvements over the previous versions. The stable releases are recommended for most users because they have been fully tested. A list of stable releases can be found [here](https://github.com/virbicoin/go-virbicoin/releases). Instructions for updating existing Gvbc installations are also provided in each section.
-## Build from source code
-### Linux and Mac
-The `go-virbicoin` repository should be cloned locally. Then, the command make gvbc configures everything for a temporary build and cleans up afterwards. This method of building only works on UNIX-like operating systems, and a Go installation is still required.
+# Installing Gvbc
+
+`gvbc` is the command-line client for the VirBiCoin network. This page explains
+how to install it from a pre-built release or by building from source on the
+major operating systems.
+
+It is important to run a recent version of `gvbc`: every release includes
+bugfixes and improvements over previous versions. Stable releases are
+recommended for most users because they have been fully tested. A list of
+releases is available on the
+[releases page](https://github.com/virbicoin/go-virbicoin/releases).
+
+## Prerequisites
+
+Building from source requires:
+
+- **Go** 1.24 or newer ([download](https://go.dev/dl/)).
+- A **C compiler** (CGO is used by `secp256k1`, `leveldb` and others) — `gcc`
+  or `clang` on Linux/Mac, MinGW on Windows.
+- **git**.
+
+## Pre-built releases (recommended)
+
+Pre-built archives are published for Linux, macOS and Windows
+(`amd64`, `arm64` and `386` where applicable) on the
+[releases page](https://github.com/virbicoin/go-virbicoin/releases/latest).
+
+1. Download the archive that matches your operating system and CPU
+   architecture.
+2. Extract it. Each archive contains a single self-contained `gvbc` binary
+   (`gvbc.exe` on Windows).
+3. Move the binary somewhere on your `PATH` (e.g. `/usr/local/bin` on
+   Linux/Mac), then verify the installation:
+
+```shell
+gvbc version
 ```
+
+To update, download the newer release and replace the existing binary.
+
+## Build from source
+
+### Linux and macOS
+
+Clone the repository and run `make gvbc`. This configures everything for a
+build and cleans up afterwards.
+
+```shell
 git clone https://github.com/virbicoin/go-virbicoin.git
 cd go-virbicoin
 make gvbc
 ```
-These commands create a Gvbc executable file in the `go-virbicoin/build/bin` folder that can be moved and run from another directory if required. The binary is standalone and doesn't require any additional files.
 
-To update an existing Gvbc installation simply stop the node, navigate to the project root directory and pull the latest version from the Gvbc GitHub repository. then rebuild and restart the node.
-```
+This creates a `gvbc` executable in `build/bin/`. The binary is standalone and
+can be moved and run from any directory.
+
+To update an existing source installation, stop the node, then pull the latest
+changes and rebuild:
+
+```shell
 cd go-virbicoin
 git pull
 make gvbc
 ```
+
+To build a specific stable release, check it out before building — for example:
+
+```shell
+git checkout v1.9.38
+make gvbc
+```
+
+All developer tools (`clef`, `devp2p`, `abigen`, `bootnode`, `evm` and
+`rlpdump`) can be built at once with `make all`.
+
 ### Windows
-The Chocolatey package manager provides an easy way to install the required build tools. Chocolatey can be installed by following these [instructions](https://chocolatey.org/). Then, to install the build tool the following commands can be run in an Administrator command prompt:
+
+Install the build tools with the [Chocolatey](https://chocolatey.org/) package
+manager. In an Administrator command prompt:
+
+```shell
+choco install git
+choco install golang
+choco install mingw
 ```
-C:\Windows\system32> choco install git
-C:\Windows\system32> choco install golang
-C:\Windows\system32> choco install mingw
+
+Open a new command prompt so the updated `PATH` takes effect, then clone and
+build. `go-virbicoin` uses Go modules, so it does not need to live inside a
+`GOPATH` workspace:
+
+```shell
+git clone https://github.com/virbicoin/go-virbicoin.git
+cd go-virbicoin
+go run build/ci.go install ./cmd/gvbc
 ```
-Installing these packages sets up the path environment variables. To get the new path a new command prompt must be opened. To install Gvbc, a Go workspace directory must first be created, then the Gvbc source code can be created and built.
-```
-C:\Users\xxx> mkdir src\github.com\virbicoin
-C:\Users\xxx> git clone https://github.com/virbicoin/go-virbicoin src\github.com\virbicoin\go-virbicoin
-C:\Users\xxx> cd src\github.com\virbicoin\go-virbicoin
-C:\Users\xxx\src\github.com\virbicoin\go-virbicoin> go get -u -v golang.org/x/net/context
-C:\Users\xxx\src\github.com\virbicoin\go-virbicoin> go install -v ./cmd/...
-```
+
+The resulting `gvbc.exe` is placed in `build\bin\`.
+
 ### FreeBSD
-To build Gvbc from source code on FreeBSD, the Gvbc GitHub repository can be cloned into a local directory.
-```
-git clone https://github.com/virbicoin/go-virbicoin
-```
-Then, the Go compiler can be used to build Gvbc:
-```
+
+Install Go and clone the repository:
+
+```shell
 pkg install go
-```
-If the Go version currently installed is >= 1.5, Gvbc can be built using the following command:
-```
+git clone https://github.com/virbicoin/go-virbicoin.git
 cd go-virbicoin
 make gvbc
 ```
-If the installed Go version is < 1.5 (quarterly packages, for example), the following command can be used instead:
-```
-cd go-virbicoin
+
+If a packaged Go toolchain ships an older default compiler, you can force
+`clang` instead:
+
+```shell
 CC=clang make gvbc
 ```
-To start the node, the following command can be run:
-```
+
+Start the node with:
+
+```shell
 build/bin/gvbc
 ```
-Additionally all the developer tools provided with Gvbc (`clef`, `devp2p`, `abigen`, `bootnode`, `evm` and `rlpdump`) can be compiled by running `make all`. More information about these tools can be found [here](https://github.com/virbicoin/go-virbicoin#executables).
 
-To build a stable release, e.g. v1.9.26, the command git checkout v1.9.26 retrieves that specific version. Executing that command before running `make gvbc` switches Gvbc to a stable branch.
+## Docker
+
+Build a container image directly from the repository:
+
+```shell
+git clone https://github.com/virbicoin/go-virbicoin.git
+cd go-virbicoin
+docker build -t go-virbicoin .
+```
+
+Run a node, exposing the HTTP-RPC (`8329`), WS-RPC (`8330`) and P2P (`28329`)
+ports and persisting the data directory on the host:
+
+```shell
+docker run -d --name gvbc-node \
+  -p 8329:8329 -p 8330:8330 -p 28329:28329 \
+  -v gvbc-data:/root/.virbicoin \
+  go-virbicoin
+```
+
+## Verify the installation
+
+After installing, confirm `gvbc` runs and reports the expected version:
+
+```shell
+gvbc version
+```
+
+Then start a node:
+
+```shell
+gvbc
+```
+
+## Next steps
+
+- [Command-Line Options](https://github.com/virbicoin/go-virbicoin/wiki/Command-Line-Options)
+- [JavaScript Console](https://github.com/virbicoin/go-virbicoin/wiki/JavaScript-Console)
+- [JSON-RPC Server](https://github.com/virbicoin/go-virbicoin/wiki/JSON-RPC-Server)
